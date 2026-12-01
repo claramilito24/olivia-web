@@ -1,0 +1,13 @@
+.DS_Store
+.env
+/node_modules/
+
+# React Router
+/.react-router/
+/build/
+
+# Uploads (DB is Postgres now)
+/uploads/*
+!/uploads/.gitkeep
+/prisma/dev.db
+/prisma/dev.db-journal

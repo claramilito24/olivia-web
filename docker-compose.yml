@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: olivia-db
+    restart: unless-stopped
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: olivia
+      POSTGRES_PASSWORD: olivia
+      POSTGRES_DB: olivia
+    volumes:
+      - olivia_pgdata:/var/lib/postgresql/data
+
+volumes:
+  olivia_pgdata:

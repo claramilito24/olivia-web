@@ -1,0 +1,67 @@
+import { Link, redirect, useActionData } from "react-router";
+import type { Route } from "./+types/admin.productos.$id.editar";
+import { ProductForm } from "~/components/ProductForm";
+import { db } from "~/lib/db.server";
+import { parseProductForm } from "~/lib/product-form.server";
+import { requireAdmin } from "~/lib/session.server";
+
+export function meta({}: Route.MetaArgs) {
+  return [{ title: "Editar producto · Admin OLIVIA" }];
+}
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  await requireAdmin(request);
+  const product = await db.product.findUnique({ where: { id: params.id } });
+  if (!product) {
+    throw new Response("Producto no encontrado", { status: 404 });
+  }
+  return { product };
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  await requireAdmin(request);
+  const existing = await db.product.findUnique({ where: { id: params.id } });
+  if (!existing) {
+    throw new Response("Producto no encontrado", { status: 404 });
+  }
+
+  const formData = await request.formData();
+  const parsed = await parseProductForm(formData, {
+    keepImagen: existing.imagen,
+  });
+  if (parsed.error || !parsed.data) {
+    return { error: parsed.error || "No se pudo guardar." };
+  }
+
+  await db.product.update({
+    where: { id: params.id },
+    data: parsed.data,
+  });
+  return redirect("/admin");
+}
+
+export default function EditarProducto({ loaderData }: Route.ComponentProps) {
+  const { product } = loaderData;
+  const data = useActionData<typeof action>();
+
+  return (
+    <div style={{ paddingBottom: 64 }}>
+      <p style={{ marginBottom: 8 }}>
+        <Link to="/admin" style={{ color: "var(--mut)" }}>
+          ← Volver
+        </Link>
+      </p>
+      <div className="head">
+        <div>
+          <span>Catálogo</span>
+          <h2 style={{ fontSize: 32 }}>Editar producto</h2>
+        </div>
+      </div>
+      <ProductForm
+        defaults={product}
+        error={data?.error}
+        submitLabel="Guardar cambios"
+      />
+    </div>
+  );
+}
