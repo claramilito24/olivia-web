@@ -20,7 +20,12 @@ type Props = {
 
 export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
   return (
-    <Form method="post" encType="multipart/form-data" className="admin-form">
+    <Form
+      method="post"
+      encType="multipart/form-data"
+      className="admin-form"
+      reloadDocument
+    >
       {error ? <div className="flash err">{error}</div> : null}
 
       <label htmlFor="nombre">Nombre</label>

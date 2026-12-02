@@ -25,7 +25,7 @@ export default function AdminLayout() {
             <Link className="btn" to="/admin/productos/nuevo">
               Nuevo producto
             </Link>
-            <Form method="post" action="/admin/logout">
+            <Form method="post" action="/admin/logout" reloadDocument>
               <button className="ico" type="submit">
                 Salir
               </button>

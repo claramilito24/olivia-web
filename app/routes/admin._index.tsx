@@ -108,7 +108,7 @@ export default function AdminIndex({ loaderData }: Route.ComponentProps) {
                     <Link className="btn ghost" to={`/admin/productos/${p.id}/editar`}>
                       Editar
                     </Link>
-                    <Form method="post">
+                    <Form method="post" reloadDocument>
                       <input type="hidden" name="id" value={p.id} />
                       <input type="hidden" name="intent" value="toggle" />
                       <button className="ico" type="submit">
@@ -117,6 +117,7 @@ export default function AdminIndex({ loaderData }: Route.ComponentProps) {
                     </Form>
                     <Form
                       method="post"
+                      reloadDocument
                       onSubmit={(e) => {
                         if (!confirm("¿Eliminar este producto?")) {
                           e.preventDefault();

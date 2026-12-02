@@ -20,20 +20,30 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const password = String(formData.get("password") || "");
+  try {
+    const formData = await request.formData();
+    const password = String(formData.get("password") || "");
 
-  if (!verifyAdminPassword(password)) {
-    return { error: "Contraseña incorrecta." };
+    if (!verifyAdminPassword(password)) {
+      return { error: "Contraseña incorrecta." };
+    }
+
+    const session = await getSession(request);
+    session.set("admin", true);
+    return redirect("/admin", {
+      headers: {
+        "Set-Cookie": await commitSession(session),
+      },
+    });
+  } catch (error) {
+    console.error("[admin.login action]", error);
+    return {
+      error:
+        error instanceof Error
+          ? error.message
+          : "No se pudo iniciar sesión. Revisá el .env y reiniciá pm2.",
+    };
   }
-
-  const session = await getSession(request);
-  session.set("admin", true);
-  return redirect("/admin", {
-    headers: {
-      "Set-Cookie": await commitSession(session),
-    },
-  });
 }
 
 export default function AdminLogin() {
@@ -48,7 +58,7 @@ export default function AdminLogin() {
       <p style={{ color: "var(--mut)", marginTop: 0 }}>
         Panel de administración
       </p>
-      <Form method="post">
+      <Form method="post" reloadDocument>
         {data?.error ? <div className="flash err">{data.error}</div> : null}
         <label htmlFor="password">Contraseña</label>
         <input
