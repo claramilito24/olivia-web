@@ -164,10 +164,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 </p>
               )}
             </div>
-            <p className="note">
-              Los pedidos se confirman por WhatsApp. El stock se actualiza desde
-              el panel de administración.
-            </p>
           </div>
         </section>
       </main>
