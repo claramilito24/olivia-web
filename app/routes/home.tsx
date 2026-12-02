@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { Route } from "./+types/home";
+import heroSlider from "~/assets/hero-slider.jpg";
 import { BrandLogo } from "~/components/BrandLogo";
 import { CartDrawer } from "~/components/CartDrawer";
 import { ProductCard, type ProductCardData } from "~/components/ProductCard";
-import { ProductImage } from "~/components/ProductImage";
 import { Toast } from "~/components/Toast";
 import { useCart } from "~/lib/cart";
 import { CATEGORIAS } from "~/lib/constants";
@@ -51,11 +51,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     toastTimer.current = setTimeout(() => setToastOn(false), 1600);
   }, []);
 
-  const featured = useMemo(
-    () => products.filter((p) => p.tag === "destacado"),
-    [products],
-  );
-
   const catalog = useMemo(() => {
     const q = query.trim().toLowerCase();
     return products.filter((p) => {
@@ -81,20 +76,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     );
   }
 
-  function goCategory(c: string) {
-    setCat(c);
-    setQuery("");
-    document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
-  }
-
   return (
     <>
       <header>
         <div className="wrap bar">
           <BrandLogo href="#top" />
           <nav>
-            <a href="#categorias">Categorías</a>
-            <a href="#destacados">Destacados</a>
             <a href="#catalogo">Catálogo</a>
             <a href="#contacto">Contacto</a>
           </nav>
@@ -110,8 +97,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </header>
 
       <main id="top">
-        <div className="wrap hero">
-          <div>
+        <section
+          className="hero-slider"
+          style={{ backgroundImage: `url(${heroSlider})` }}
+        >
+          <div className="hero-slider-scrim" />
+          <div className="hero-slider-content">
             <div className="eyebrow">Hecho a mano · Edición artesanal</div>
             <h1>Pequeños detalles que se quedan con vos</h1>
             <p>
@@ -121,60 +112,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <a className="btn" href="#catalogo">
               Ver catálogo
             </a>
-          </div>
-          <div className="ph">
-            <ProductImage categoria="Collares" hidePlaceholderLabel />
-          </div>
-        </div>
-
-        <section id="categorias" className="band">
-          <div className="wrap">
-            <div className="head">
-              <div>
-                <span>Explorá</span>
-                <h2>Categorías</h2>
-              </div>
-            </div>
-            <div className="cats">
-              {CATEGORIAS.map((c) => (
-                <button
-                  key={c}
-                  className="cat"
-                  type="button"
-                  onClick={() => goCategory(c)}
-                >
-                  <div className="ph">
-                    <ProductImage categoria={c} hidePlaceholderLabel />
-                  </div>
-                  <b>{c}</b>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="destacados">
-          <div className="wrap">
-            <div className="head">
-              <div>
-                <span>Selección OLIVIA</span>
-                <h2>Destacados</h2>
-              </div>
-            </div>
-            <div className="grid">
-              {featured.length ? (
-                featured.map((p, i) => (
-                  <ProductCard
-                    key={p.id}
-                    product={p}
-                    toneIndex={i}
-                    onAdd={handleAdd}
-                  />
-                ))
-              ) : (
-                <p className="empty">Todavía no hay productos destacados.</p>
-              )}
-            </div>
           </div>
         </section>
 
