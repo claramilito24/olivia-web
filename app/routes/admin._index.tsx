@@ -3,6 +3,7 @@ import type { Route } from "./+types/admin._index";
 import { tagLabel } from "~/lib/constants";
 import { db } from "~/lib/db.server";
 import { money } from "~/lib/money";
+import { productThumb } from "~/lib/product-images";
 import { requireAdmin } from "~/lib/session.server";
 
 export function meta({}: Route.MetaArgs) {
@@ -75,15 +76,13 @@ export default function AdminIndex({ loaderData }: Route.ComponentProps) {
             </tr>
           </thead>
           <tbody>
-            {products.map((p) => (
+            {products.map((p) => {
+              const thumb = productThumb(p);
+              return (
               <tr key={p.id}>
                 <td>
-                  {p.imagenes[0] || p.imagen ? (
-                    <img
-                      className="admin-thumb"
-                      src={p.imagenes[0] || p.imagen || ""}
-                      alt=""
-                    />
+                  {thumb ? (
+                    <img className="admin-thumb" src={thumb} alt="" />
                   ) : (
                     <div
                       className="admin-thumb"
@@ -137,7 +136,8 @@ export default function AdminIndex({ loaderData }: Route.ComponentProps) {
                   </div>
                 </td>
               </tr>
-            ))}
+            );
+            })}
           </tbody>
         </table>
       )}

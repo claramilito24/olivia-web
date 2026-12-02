@@ -3,6 +3,7 @@ import type { Route } from "./+types/admin.productos.$id.editar";
 import { ProductForm } from "~/components/ProductForm";
 import { db } from "~/lib/db.server";
 import { parseProductForm } from "~/lib/product-form.server";
+import { productImages } from "~/lib/product-images";
 import { requireAdmin } from "~/lib/session.server";
 
 export function meta({}: Route.MetaArgs) {
@@ -26,12 +27,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   const formData = await request.formData();
-  const keepImagenes =
-    existing.imagenes.length > 0
-      ? existing.imagenes
-      : existing.imagen
-        ? [existing.imagen]
-        : [];
+  const keepImagenes = productImages(existing);
   const parsed = await parseProductForm(formData, { keepImagenes });
   if (parsed.error || !parsed.data) {
     return { error: parsed.error || "No se pudo guardar." };
@@ -47,6 +43,10 @@ export async function action({ request, params }: Route.ActionArgs) {
 export default function EditarProducto({ loaderData }: Route.ComponentProps) {
   const { product } = loaderData;
   const data = useActionData<typeof action>();
+  const defaults = {
+    ...product,
+    imagenes: productImages(product),
+  };
 
   return (
     <div style={{ paddingBottom: 64 }}>
@@ -62,7 +62,7 @@ export default function EditarProducto({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
       <ProductForm
-        defaults={product}
+        defaults={defaults}
         error={data?.error}
         submitLabel="Guardar cambios"
       />
