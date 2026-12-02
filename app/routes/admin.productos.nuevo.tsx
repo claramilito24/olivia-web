@@ -23,7 +23,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   await db.product.create({ data: parsed.data });
-  return redirect("/admin");
+  return redirect("/panel");
 }
 
 export default function NuevoProducto() {
@@ -32,7 +32,7 @@ export default function NuevoProducto() {
   return (
     <div style={{ paddingBottom: 64 }}>
       <p style={{ marginBottom: 8 }}>
-        <Link to="/admin" style={{ color: "var(--mut)" }}>
+        <Link to="/panel" style={{ color: "var(--mut)" }}>
           ← Volver
         </Link>
       </p>

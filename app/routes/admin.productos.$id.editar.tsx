@@ -37,7 +37,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     where: { id: params.id },
     data: parsed.data,
   });
-  return redirect("/admin");
+  return redirect("/panel");
 }
 
 export default function EditarProducto({ loaderData }: Route.ComponentProps) {
@@ -47,7 +47,7 @@ export default function EditarProducto({ loaderData }: Route.ComponentProps) {
   return (
     <div style={{ paddingBottom: 64 }}>
       <p style={{ marginBottom: 8 }}>
-        <Link to="/admin" style={{ color: "var(--mut)" }}>
+        <Link to="/panel" style={{ color: "var(--mut)" }}>
           ← Volver
         </Link>
       </p>

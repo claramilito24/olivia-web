@@ -37,7 +37,7 @@ export async function action({ request }: Route.ActionArgs) {
     }
   }
 
-  return redirect("/admin");
+  return redirect("/panel");
 }
 
 export default function AdminIndex({ loaderData }: Route.ComponentProps) {
@@ -58,7 +58,7 @@ export default function AdminIndex({ loaderData }: Route.ComponentProps) {
       {products.length === 0 ? (
         <p className="empty">
           Todavía no hay productos.{" "}
-          <Link to="/admin/productos/nuevo">Creá el primero</Link>.
+          <Link to="/panel/productos/nuevo">Creá el primero</Link>.
         </p>
       ) : (
         <table className="admin-table">
@@ -105,7 +105,7 @@ export default function AdminIndex({ loaderData }: Route.ComponentProps) {
                 </td>
                 <td>
                   <div className="admin-actions">
-                    <Link className="btn ghost" to={`/admin/productos/${p.id}/editar`}>
+                    <Link className="btn ghost" to={`/panel/productos/${p.id}/editar`}>
                       Editar
                     </Link>
                     <Form method="post" reloadDocument>

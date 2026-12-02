@@ -22,10 +22,10 @@ export default function AdminLayout() {
             <Link className="btn ghost" to="/">
               Ver tienda
             </Link>
-            <Link className="btn" to="/admin/productos/nuevo">
+            <Link className="btn" to="/panel/productos/nuevo">
               Nuevo producto
             </Link>
-            <Form method="post" action="/admin/logout" reloadDocument>
+            <Form method="post" action="/panel/logout" reloadDocument>
               <button className="ico" type="submit">
                 Salir
               </button>

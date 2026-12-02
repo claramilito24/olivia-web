@@ -23,7 +23,7 @@ npm run dev
 ```
 
 - Tienda: http://localhost:5173
-- Admin: http://localhost:5173/admin/login
+- Admin: http://localhost:5173/panel/login
 
 Contraseña por defecto (en `.env`): `olivia-admin`
 
@@ -40,7 +40,7 @@ Credenciales locales de Postgres (docker-compose): usuario/clave/db = `olivia`, 
 
 ## Admin
 
-Desde `/admin` podés:
+Desde `/panel` podés:
 
 - Crear / editar / eliminar productos
 - Manejar stock

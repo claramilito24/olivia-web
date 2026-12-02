@@ -4,7 +4,7 @@ import { destroySession, getSession } from "~/lib/session.server";
 
 export async function action({ request }: Route.ActionArgs) {
   const session = await getSession(request);
-  return redirect("/admin/login", {
+  return redirect("/panel/login", {
     headers: {
       "Set-Cookie": await destroySession(session),
     },
@@ -12,5 +12,5 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export async function loader() {
-  return redirect("/admin/login");
+  return redirect("/panel/login");
 }

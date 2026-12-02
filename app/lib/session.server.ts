@@ -44,7 +44,7 @@ export async function destroySession(
 export async function requireAdmin(request: Request) {
   const session = await getSession(request);
   if (!session.get("admin")) {
-    throw redirect("/admin/login");
+    throw redirect("/panel/login");
   }
   return session;
 }

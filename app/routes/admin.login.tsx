@@ -14,7 +14,7 @@ export function meta({}: Route.MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   if (await isAdmin(request)) {
-    throw redirect("/admin");
+    throw redirect("/panel");
   }
   return null;
 }
@@ -30,7 +30,7 @@ export async function action({ request }: Route.ActionArgs) {
 
     const session = await getSession(request);
     session.set("admin", true);
-    return redirect("/admin", {
+    return redirect("/panel", {
       headers: {
         "Set-Cookie": await commitSession(session),
       },
