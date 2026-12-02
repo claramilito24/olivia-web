@@ -63,6 +63,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }, [products, query, cat]);
 
   function handleAdd(product: ProductCardData) {
+    const imagen =
+      product.imagenes?.[0] ?? product.imagen ?? null;
     add(
       {
         id: product.id,
@@ -70,7 +72,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         precio: product.precio,
         stock: product.stock,
         categoria: product.categoria,
-        imagen: product.imagen,
+        imagen,
       },
       toast,
     );

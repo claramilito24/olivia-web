@@ -4,15 +4,17 @@ import path from "node:path";
 
 export const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 
+const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const MAX_BYTES = 5 * 1024 * 1024;
+
 export async function saveUploadedImage(file: File | null): Promise<string | null> {
   if (!file || file.size === 0) return null;
 
-  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-  if (!allowed.includes(file.type)) {
+  if (!ALLOWED.includes(file.type)) {
     throw new Error("Formato de imagen no permitido. Usá JPG, PNG, WEBP o GIF.");
   }
 
-  if (file.size > 5 * 1024 * 1024) {
+  if (file.size > MAX_BYTES) {
     throw new Error("La imagen no puede superar los 5 MB.");
   }
 
@@ -31,4 +33,13 @@ export async function saveUploadedImage(file: File | null): Promise<string | nul
   const buffer = Buffer.from(await file.arrayBuffer());
   await writeFile(path.join(UPLOAD_DIR, name), buffer);
   return `/uploads/${name}`;
+}
+
+export async function saveUploadedImages(files: File[]): Promise<string[]> {
+  const urls: string[] = [];
+  for (const file of files) {
+    const url = await saveUploadedImage(file);
+    if (url) urls.push(url);
+  }
+  return urls;
 }

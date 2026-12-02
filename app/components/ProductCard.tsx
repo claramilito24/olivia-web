@@ -1,6 +1,6 @@
-import { tagLabel } from "~/lib/constants";
 import { money } from "~/lib/money";
-import { ProductImage } from "./ProductImage";
+import { tagLabel } from "~/lib/constants";
+import { ProductCarousel } from "./ProductCarousel";
 
 export type ProductCardData = {
   id: string;
@@ -11,6 +11,7 @@ export type ProductCardData = {
   stock: number;
   tag: string | null;
   imagen: string | null;
+  imagenes: string[];
 };
 
 type Props = {
@@ -22,18 +23,22 @@ type Props = {
 export function ProductCard({ product, onAdd, toneIndex = 0 }: Props) {
   const label = tagLabel(product.tag);
   const sinStock = product.stock < 1;
+  const imagenes =
+    product.imagenes?.length > 0
+      ? product.imagenes
+      : product.imagen
+        ? [product.imagen]
+        : [];
 
   return (
     <article className="card">
-      <div className="ph">
-        {label ? <span className="tag">{label}</span> : null}
-        <ProductImage
-          imagen={product.imagen}
-          nombre={product.nombre}
-          categoria={product.categoria}
-          toneIndex={toneIndex}
-        />
-      </div>
+      <ProductCarousel
+        imagenes={imagenes}
+        nombre={product.nombre}
+        categoria={product.categoria}
+        toneIndex={toneIndex}
+        tag={label}
+      />
       <h3>{product.nombre}</h3>
       <p>{product.descripcion}</p>
       <div className="row">

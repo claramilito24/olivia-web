@@ -78,8 +78,12 @@ export default function AdminIndex({ loaderData }: Route.ComponentProps) {
             {products.map((p) => (
               <tr key={p.id}>
                 <td>
-                  {p.imagen ? (
-                    <img className="admin-thumb" src={p.imagen} alt="" />
+                  {p.imagenes[0] || p.imagen ? (
+                    <img
+                      className="admin-thumb"
+                      src={p.imagenes[0] || p.imagen || ""}
+                      alt=""
+                    />
                   ) : (
                     <div
                       className="admin-thumb"

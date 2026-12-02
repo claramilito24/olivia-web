@@ -67,6 +67,7 @@ const samples = [
     tag: "novedad",
     stock: 1,
     imagen: "/uploads/1796054813716-33699a4caee7.jpg",
+    imagenes: ["/uploads/1796054813716-33699a4caee7.jpg"],
   },
 ];
 
@@ -78,7 +79,19 @@ async function main() {
   }
 
   for (const p of samples) {
-    await db.product.create({ data: p });
+    const imagenes =
+      "imagenes" in p && Array.isArray(p.imagenes)
+        ? p.imagenes
+        : p.imagen
+          ? [p.imagen]
+          : [];
+    await db.product.create({
+      data: {
+        ...p,
+        imagenes,
+        imagen: imagenes[0] ?? null,
+      },
+    });
   }
   console.log(`Seed OK: ${samples.length} productos de muestra.`);
 }

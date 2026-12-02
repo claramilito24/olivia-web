@@ -26,9 +26,13 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   const formData = await request.formData();
-  const parsed = await parseProductForm(formData, {
-    keepImagen: existing.imagen,
-  });
+  const keepImagenes =
+    existing.imagenes.length > 0
+      ? existing.imagenes
+      : existing.imagen
+        ? [existing.imagen]
+        : [];
+  const parsed = await parseProductForm(formData, { keepImagenes });
   if (parsed.error || !parsed.data) {
     return { error: parsed.error || "No se pudo guardar." };
   }

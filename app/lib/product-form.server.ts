@@ -1,5 +1,5 @@
 import { CATEGORIAS, TAGS } from "./constants";
-import { saveUploadedImage } from "./uploads.server";
+import { saveUploadedImages } from "./uploads.server";
 
 export type ParsedProductInput = {
   nombre: string;
@@ -9,12 +9,19 @@ export type ParsedProductInput = {
   stock: number;
   tag: string | null;
   activo: boolean;
-  imagen?: string | null;
+  imagen: string | null;
+  imagenes: string[];
 };
+
+function collectFiles(formData: FormData, key: string): File[] {
+  return formData
+    .getAll(key)
+    .filter((v): v is File => v instanceof File && v.size > 0);
+}
 
 export async function parseProductForm(
   formData: FormData,
-  options?: { keepImagen?: string | null },
+  options?: { keepImagenes?: string[] },
 ): Promise<{ data?: ParsedProductInput; error?: string }> {
   const nombre = String(formData.get("nombre") || "").trim();
   const descripcion = String(formData.get("descripcion") || "").trim();
@@ -23,7 +30,9 @@ export async function parseProductForm(
   const categoria = String(formData.get("categoria") || "");
   const tagRaw = String(formData.get("tag") || "");
   const activo = formData.get("activo") === "1";
-  const file = formData.get("imagen");
+  const quitar = new Set(
+    formData.getAll("quitar").map((v) => String(v)).filter(Boolean),
+  );
 
   if (!nombre) return { error: "El nombre es obligatorio." };
   if (!Number.isFinite(precio) || precio < 0) {
@@ -39,15 +48,17 @@ export async function parseProductForm(
   const tag =
     tagRaw && TAGS.some((t) => t.value === tagRaw) ? tagRaw : null;
 
-  let imagen = options?.keepImagen ?? null;
+  const kept = (options?.keepImagenes ?? []).filter((url) => !quitar.has(url));
+
+  let uploaded: string[] = [];
   try {
-    const uploaded = await saveUploadedImage(
-      file instanceof File ? file : null,
-    );
-    if (uploaded) imagen = uploaded;
+    uploaded = await saveUploadedImages(collectFiles(formData, "imagenes"));
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Error al subir la imagen." };
   }
+
+  const imagenes = [...kept, ...uploaded];
+  const imagen = imagenes[0] ?? null;
 
   return {
     data: {
@@ -59,6 +70,7 @@ export async function parseProductForm(
       tag,
       activo,
       imagen,
+      imagenes,
     },
   };
 }

@@ -9,6 +9,7 @@ export type ProductFormValues = {
   stock: number;
   tag: string | null;
   imagen: string | null;
+  imagenes: string[];
   activo: boolean;
 };
 
@@ -19,6 +20,13 @@ type Props = {
 };
 
 export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
+  const existing =
+    defaults.imagenes && defaults.imagenes.length > 0
+      ? defaults.imagenes
+      : defaults.imagen
+        ? [defaults.imagen]
+        : [];
+
   return (
     <Form
       method="post"
@@ -108,16 +116,30 @@ export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
         </div>
       </div>
 
-      <label htmlFor="imagen">Foto</label>
-      {defaults.imagen ? (
-        <p style={{ margin: "0 0 8px", fontSize: 14, color: "var(--mut)" }}>
-          Actual:{" "}
-          <a href={defaults.imagen} target="_blank" rel="noreferrer">
-            ver imagen
-          </a>
-        </p>
+      <label htmlFor="imagenes">Fotos</label>
+      <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--mut)" }}>
+        Podés subir varias. La primera es la principal del carrito.
+      </p>
+      {existing.length > 0 ? (
+        <div className="admin-photos">
+          {existing.map((url) => (
+            <label key={url} className="admin-photo">
+              <img src={url} alt="" />
+              <span>
+                <input type="checkbox" name="quitar" value={url} /> Quitar
+              </span>
+            </label>
+          ))}
+        </div>
       ) : null}
-      <input className="f" id="imagen" name="imagen" type="file" accept="image/*" />
+      <input
+        className="f"
+        id="imagenes"
+        name="imagenes"
+        type="file"
+        accept="image/*"
+        multiple
+      />
 
       <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 18 }}>
         <input
