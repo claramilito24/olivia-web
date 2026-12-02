@@ -1,32 +1,44 @@
 import { createCookieSessionStorage, redirect } from "react-router";
 
-const sessionSecret = process.env.SESSION_SECRET;
-if (!sessionSecret) {
-  throw new Error("SESSION_SECRET no está definido en el entorno");
+function getSessionSecret() {
+  const sessionSecret = process.env.SESSION_SECRET;
+  if (!sessionSecret) {
+    throw new Error(
+      "SESSION_SECRET no está definido. Revisá el archivo .env y reiniciá pm2.",
+    );
+  }
+  return sessionSecret;
 }
 
-const storage = createCookieSessionStorage({
-  cookie: {
-    name: "__olivia_session",
-    httpOnly: true,
-    path: "/",
-    sameSite: "lax",
-    secrets: [sessionSecret],
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 7,
-  },
-});
+function getStorage() {
+  return createCookieSessionStorage({
+    cookie: {
+      name: "__olivia_session",
+      httpOnly: true,
+      path: "/",
+      sameSite: "lax",
+      secrets: [getSessionSecret()],
+      // false evita problemas detrás de proxy HTTP→HTTPS en DonWeb
+      secure: process.env.COOKIE_SECURE === "true",
+      maxAge: 60 * 60 * 24 * 7,
+    },
+  });
+}
 
 export async function getSession(request: Request) {
-  return storage.getSession(request.headers.get("Cookie"));
+  return getStorage().getSession(request.headers.get("Cookie"));
 }
 
-export async function commitSession(session: Awaited<ReturnType<typeof getSession>>) {
-  return storage.commitSession(session);
+export async function commitSession(
+  session: Awaited<ReturnType<typeof getSession>>,
+) {
+  return getStorage().commitSession(session);
 }
 
-export async function destroySession(session: Awaited<ReturnType<typeof getSession>>) {
-  return storage.destroySession(session);
+export async function destroySession(
+  session: Awaited<ReturnType<typeof getSession>>,
+) {
+  return getStorage().destroySession(session);
 }
 
 export async function requireAdmin(request: Request) {
