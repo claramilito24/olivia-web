@@ -14,6 +14,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const products = await db.product.findMany({
     orderBy: { updatedAt: "desc" },
+    include: {
+      _count: { select: { variantes: true } },
+    },
   });
   return { products };
 }
@@ -94,6 +97,12 @@ export default function AdminIndex({ loaderData }: Route.ComponentProps) {
                   <strong style={{ fontFamily: "var(--serif)", fontSize: 18 }}>
                     {p.nombre}
                   </strong>
+                  {p._count.variantes > 0 ? (
+                    <div style={{ fontSize: 12, color: "var(--mut)", marginTop: 2 }}>
+                      {p._count.variantes} variante
+                      {p._count.variantes === 1 ? "" : "s"}
+                    </div>
+                  ) : null}
                 </td>
                 <td>{p.categoria}</td>
                 <td>{money(p.precio)}</td>

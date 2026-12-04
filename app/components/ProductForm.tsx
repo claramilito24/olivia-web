@@ -1,5 +1,12 @@
+import { useState } from "react";
 import { Form } from "react-router";
 import { CATEGORIAS, TAGS } from "~/lib/constants";
+
+export type ProductFormVariant = {
+  nombre: string;
+  stock: number;
+  precio: number | null;
+};
 
 export type ProductFormValues = {
   nombre: string;
@@ -11,6 +18,7 @@ export type ProductFormValues = {
   imagen: string | null;
   imagenes: string[];
   activo: boolean;
+  variantes: ProductFormVariant[];
 };
 
 type Props = {
@@ -19,6 +27,23 @@ type Props = {
   submitLabel: string;
 };
 
+type DraftVariant = {
+  key: string;
+  nombre: string;
+  stock: string;
+  precio: string;
+};
+
+function toDraft(variantes: ProductFormVariant[] | undefined): DraftVariant[] {
+  if (!variantes?.length) return [];
+  return variantes.map((v, i) => ({
+    key: `v-${i}-${v.nombre}`,
+    nombre: v.nombre,
+    stock: String(v.stock),
+    precio: v.precio == null ? "" : String(v.precio),
+  }));
+}
+
 export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
   const existing =
     defaults.imagenes && defaults.imagenes.length > 0
@@ -26,6 +51,38 @@ export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
       : defaults.imagen
         ? [defaults.imagen]
         : [];
+
+  const [variantes, setVariantes] = useState<DraftVariant[]>(() =>
+    toDraft(defaults.variantes),
+  );
+
+  const hasVariantes = variantes.length > 0;
+
+  function addVariante() {
+    setVariantes((prev) => [
+      ...prev,
+      {
+        key: `new-${Date.now()}-${prev.length}`,
+        nombre: "",
+        stock: "0",
+        precio: "",
+      },
+    ]);
+  }
+
+  function updateVariante(
+    key: string,
+    field: "nombre" | "stock" | "precio",
+    value: string,
+  ) {
+    setVariantes((prev) =>
+      prev.map((v) => (v.key === key ? { ...v, [field]: value } : v)),
+    );
+  }
+
+  function removeVariante(key: string) {
+    setVariantes((prev) => prev.filter((v) => v.key !== key));
+  }
 
   return (
     <Form
@@ -68,17 +125,43 @@ export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
           />
         </div>
         <div>
-          <label htmlFor="stock">Stock</label>
-          <input
-            className="f"
-            id="stock"
-            name="stock"
-            type="number"
-            min={0}
-            step={1}
-            required
-            defaultValue={defaults.stock ?? 0}
-          />
+          <label htmlFor="stock">
+            Stock{hasVariantes ? " (suma de variantes)" : ""}
+          </label>
+          {hasVariantes ? (
+            <>
+              <input
+                type="hidden"
+                name="stock"
+                value={String(
+                  variantes.reduce((s, v) => s + (Number(v.stock) || 0), 0),
+                )}
+              />
+              <input
+                className="f"
+                id="stock"
+                type="number"
+                readOnly
+                value={String(
+                  variantes.reduce((s, v) => s + (Number(v.stock) || 0), 0),
+                )}
+              />
+              <p className="field-hint">
+                Con variantes, el stock se define en cada opción abajo.
+              </p>
+            </>
+          ) : (
+            <input
+              className="f"
+              id="stock"
+              name="stock"
+              type="number"
+              min={0}
+              step={1}
+              required
+              defaultValue={defaults.stock ?? 0}
+            />
+          )}
         </div>
       </div>
 
@@ -116,8 +199,92 @@ export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
         </div>
       </div>
 
+      <div className="variants-block">
+        <div className="variants-head">
+          <div>
+            <label>Variantes</label>
+            <p className="field-hint" style={{ marginTop: 4 }}>
+              Opcional. El cliente escribe el nombre libre (Dorado, Plateado,
+              Rosa, talle M…). Sin variantes, el producto se vende como ahora.
+            </p>
+          </div>
+          <button className="ico" type="button" onClick={addVariante}>
+            + Agregar
+          </button>
+        </div>
+
+        {variantes.length === 0 ? (
+          <p className="field-hint">Todavía no hay variantes.</p>
+        ) : (
+          <div className="variants-list">
+            {variantes.map((v, index) => (
+              <div className="variant-row" key={v.key}>
+                <div>
+                  <label htmlFor={`variant_nombre_${v.key}`}>
+                    Nombre {index + 1}
+                  </label>
+                  <input
+                    className="f"
+                    id={`variant_nombre_${v.key}`}
+                    name="variant_nombre"
+                    placeholder="Ej. Dorado"
+                    value={v.nombre}
+                    onChange={(e) =>
+                      updateVariante(v.key, "nombre", e.target.value)
+                    }
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor={`variant_stock_${v.key}`}>Stock</label>
+                  <input
+                    className="f"
+                    id={`variant_stock_${v.key}`}
+                    name="variant_stock"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={v.stock}
+                    onChange={(e) =>
+                      updateVariante(v.key, "stock", e.target.value)
+                    }
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor={`variant_precio_${v.key}`}>
+                    Precio (vacío = base)
+                  </label>
+                  <input
+                    className="f"
+                    id={`variant_precio_${v.key}`}
+                    name="variant_precio"
+                    type="number"
+                    min={0}
+                    step={1}
+                    placeholder="Opcional"
+                    value={v.precio}
+                    onChange={(e) =>
+                      updateVariante(v.key, "precio", e.target.value)
+                    }
+                  />
+                </div>
+                <button
+                  className="rm"
+                  type="button"
+                  onClick={() => removeVariante(v.key)}
+                  aria-label={`Quitar variante ${v.nombre || index + 1}`}
+                >
+                  Quitar
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       <label htmlFor="imagenes">Fotos</label>
-      <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--mut)" }}>
+      <p className="field-hint">
         Podés subir varias. La primera es la principal del carrito.
       </p>
       {existing.length > 0 ? (

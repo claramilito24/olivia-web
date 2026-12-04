@@ -3,9 +3,9 @@ import type { Route } from "./+types/home";
 import heroSlider from "~/assets/hero-slider.jpg";
 import { BrandLogo } from "~/components/BrandLogo";
 import { CartDrawer } from "~/components/CartDrawer";
-import { ProductCard, type ProductCardData } from "~/components/ProductCard";
+import { ProductCard } from "~/components/ProductCard";
 import { Toast } from "~/components/Toast";
-import { useCart } from "~/lib/cart";
+import { useCart, type CartItem } from "~/lib/cart";
 import { CATEGORIAS } from "~/lib/constants";
 import { db } from "~/lib/db.server";
 import { whatsappContactUrl } from "~/lib/whatsapp";
@@ -25,6 +25,12 @@ export async function loader({}: Route.LoaderArgs) {
   const products = await db.product.findMany({
     where: { activo: true },
     orderBy: { createdAt: "desc" },
+    include: {
+      variantes: {
+        where: { activo: true },
+        orderBy: { orden: "asc" },
+      },
+    },
   });
 
   return {
@@ -62,20 +68,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     });
   }, [products, query, cat]);
 
-  function handleAdd(product: ProductCardData) {
-    const imagen =
-      product.imagenes?.[0] ?? product.imagen ?? null;
-    add(
-      {
-        id: product.id,
-        nombre: product.nombre,
-        precio: product.precio,
-        stock: product.stock,
-        categoria: product.categoria,
-        imagen,
-      },
-      toast,
-    );
+  function handleAdd(item: Omit<CartItem, "q">) {
+    add(item, toast);
   }
 
   return (

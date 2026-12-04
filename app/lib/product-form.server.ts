@@ -1,6 +1,13 @@
 import { CATEGORIAS, TAGS } from "./constants";
 import { saveUploadedImages } from "./uploads.server";
 
+export type ParsedVariantInput = {
+  nombre: string;
+  stock: number;
+  precio: number | null;
+  orden: number;
+};
+
 export type ParsedProductInput = {
   nombre: string;
   descripcion: string;
@@ -11,12 +18,58 @@ export type ParsedProductInput = {
   activo: boolean;
   imagen: string | null;
   imagenes: string[];
+  variantes: ParsedVariantInput[];
 };
 
 function collectFiles(formData: FormData, key: string): File[] {
   return formData
     .getAll(key)
     .filter((v): v is File => v instanceof File && v.size > 0);
+}
+
+export function parseVariantsFromForm(
+  formData: FormData,
+): { variantes?: ParsedVariantInput[]; error?: string } {
+  const nombres = formData.getAll("variant_nombre").map((v) => String(v).trim());
+  const stocks = formData.getAll("variant_stock").map((v) => String(v).trim());
+  const precios = formData.getAll("variant_precio").map((v) => String(v).trim());
+
+  const max = Math.max(nombres.length, stocks.length, precios.length);
+  const variantes: ParsedVariantInput[] = [];
+
+  for (let i = 0; i < max; i++) {
+    const nombre = nombres[i] || "";
+    if (!nombre) continue;
+
+    const stockRaw = stocks[i] ?? "0";
+    const stock = Number(stockRaw);
+    if (!Number.isFinite(stock) || stock < 0 || !Number.isInteger(stock)) {
+      return {
+        error: `Stock inválido en la variante "${nombre}".`,
+      };
+    }
+
+    const precioRaw = precios[i] ?? "";
+    let precio: number | null = null;
+    if (precioRaw !== "") {
+      const n = Number(precioRaw);
+      if (!Number.isFinite(n) || n < 0) {
+        return {
+          error: `Precio inválido en la variante "${nombre}".`,
+        };
+      }
+      precio = Math.round(n);
+    }
+
+    variantes.push({
+      nombre,
+      stock,
+      precio,
+      orden: variantes.length,
+    });
+  }
+
+  return { variantes };
 }
 
 export async function parseProductForm(
@@ -48,6 +101,10 @@ export async function parseProductForm(
   const tag =
     tagRaw && TAGS.some((t) => t.value === tagRaw) ? tagRaw : null;
 
+  const variantsParsed = parseVariantsFromForm(formData);
+  if (variantsParsed.error) return { error: variantsParsed.error };
+  const variantes = variantsParsed.variantes ?? [];
+
   const kept = (options?.keepImagenes ?? []).filter((url) => !quitar.has(url));
 
   let uploaded: string[] = [];
@@ -60,17 +117,23 @@ export async function parseProductForm(
   const imagenes = [...kept, ...uploaded];
   const imagen = imagenes[0] ?? null;
 
+  const stockFinal =
+    variantes.length > 0
+      ? variantes.reduce((sum, v) => sum + v.stock, 0)
+      : stock;
+
   return {
     data: {
       nombre,
       descripcion,
       precio: Math.round(precio),
       categoria,
-      stock,
+      stock: stockFinal,
       tag,
       activo,
       imagen,
       imagenes,
+      variantes,
     },
   };
 }

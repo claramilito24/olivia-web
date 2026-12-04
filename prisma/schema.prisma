@@ -8,16 +8,33 @@ datasource db {
 }
 
 model Product {
-  id          String   @id @default(cuid())
+  id          String           @id @default(cuid())
   nombre      String
-  descripcion String   @default("")
+  descripcion String           @default("")
   precio      Int
   categoria   String
-  stock       Int      @default(0)
+  stock       Int              @default(0)
   tag         String?
   imagen      String?
-  imagenes    String[] @default([])
-  activo      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  imagenes    String[]         @default([])
+  activo      Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  variantes   ProductVariant[]
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Free-form label set in admin (e.g. Dorado, Plateado, Rosa, talle M…)
+  nombre    String
+  /// null = use product.precio
+  precio    Int?
+  stock     Int     @default(0)
+  imagen    String?
+  orden     Int     @default(0)
+  activo    Boolean @default(true)
+
+  @@index([productId])
 }

@@ -3,6 +3,7 @@ import type { Route } from "./+types/admin.productos.nuevo";
 import { ProductForm } from "~/components/ProductForm";
 import { db } from "~/lib/db.server";
 import { parseProductForm } from "~/lib/product-form.server";
+import { replaceProductVariants } from "~/lib/product-variants.server";
 import { requireAdmin } from "~/lib/session.server";
 
 export function meta({}: Route.MetaArgs) {
@@ -22,7 +23,9 @@ export async function action({ request }: Route.ActionArgs) {
     return { error: parsed.error || "No se pudo guardar." };
   }
 
-  await db.product.create({ data: parsed.data });
+  const { variantes, ...productData } = parsed.data;
+  const product = await db.product.create({ data: productData });
+  await replaceProductVariants(product.id, variantes);
   return redirect("/panel");
 }
 

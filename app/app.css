@@ -888,6 +888,72 @@ textarea.f {
   color: #b5483a;
 }
 
+.field-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.variants-block {
+  margin: 22px 0 8px;
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--line);
+}
+
+.variants-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.variants-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.variant-row {
+  display: grid;
+  grid-template-columns: 1.4fr 0.7fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .variant-row {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+}
+
+.variant-pick {
+  display: block;
+  margin: 0 0 10px;
+}
+
+.variant-select {
+  width: 100%;
+  font-size: 14px;
+  padding: 8px 10px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .login-box {
   max-width: 400px;
   margin: 80px auto;
