@@ -8,8 +8,8 @@
   --mut: #7a7660;
   --line: #e2dccb;
   --card: #fff;
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --sans: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -54,16 +54,16 @@ body {
   margin: 0;
   background: var(--warm);
   color: var(--ink);
-  font: 300 16px/1.6 var(--sans);
+  font: 400 16px/1.6 var(--sans);
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 600;
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 button {
@@ -212,21 +212,29 @@ nav a:hover {
 
 .hero-slider .eyebrow {
   color: var(--gold);
-  letter-spacing: 0.25em;
-  font-size: 12px;
+  letter-spacing: 0.18em;
+  font-size: clamp(13px, 1.6vw, 15px);
+  font-weight: 500;
   text-transform: uppercase;
 }
 
 .hero-slider h1 {
-  font-size: clamp(36px, 6.5vw, 68px);
-  margin: 14px 0 18px;
+  font-family: var(--sans);
+  font-size: clamp(42px, 7.5vw, 78px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 16px 0 20px;
   color: #f7f3ea;
 }
 
 .hero-slider p {
-  max-width: 520px;
+  max-width: 540px;
   margin: 0 auto 28px;
-  color: rgba(247, 243, 234, 0.88);
+  font-size: clamp(16px, 2vw, 19px);
+  font-weight: 400;
+  line-height: 1.55;
+  color: rgba(247, 243, 234, 0.92);
 }
 
 .hero-slider .btn {
