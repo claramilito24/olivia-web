@@ -7,5 +7,7 @@ export default {
     "vps-6694716-x.dattaweb.com",
     "149.50.146.75",
     "*.dattaweb.com",
+    "oliviaaccesoriosros.com",
+    "www.oliviaaccesoriosros.com",
   ],
 } satisfies Config;
