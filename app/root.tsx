@@ -11,6 +11,15 @@ import type { Route } from "./+types/root";
 import { CartProvider } from "~/lib/cart";
 import "./app.css";
 
+export function headers() {
+  return {
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  };
+}
+
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico", sizes: "any" },
   { rel: "icon", href: "/favicon-32.png", type: "image/png", sizes: "32x32" },

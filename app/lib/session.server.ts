@@ -10,6 +10,12 @@ function getSessionSecret() {
   return sessionSecret;
 }
 
+function cookieSecure() {
+  if (process.env.COOKIE_SECURE === "false") return false;
+  if (process.env.COOKIE_SECURE === "true") return true;
+  return process.env.NODE_ENV === "production";
+}
+
 function getStorage() {
   return createCookieSessionStorage({
     cookie: {
@@ -18,8 +24,7 @@ function getStorage() {
       path: "/",
       sameSite: "lax",
       secrets: [getSessionSecret()],
-      // false evita problemas detrás de proxy HTTP→HTTPS en DonWeb
-      secure: process.env.COOKIE_SECURE === "true",
+      secure: cookieSecure(),
       maxAge: 60 * 60 * 24 * 7,
     },
   });

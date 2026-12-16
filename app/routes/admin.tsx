@@ -2,6 +2,13 @@ import { Form, Link, Outlet } from "react-router";
 import type { Route } from "./+types/admin";
 import { requireAdmin } from "~/lib/session.server";
 
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Admin · OLIVIA" },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
+}
+
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   return null;

@@ -58,6 +58,7 @@ export default function EditarProducto({ loaderData }: Route.ComponentProps) {
       nombre: v.nombre,
       stock: v.stock,
       precio: v.precio,
+      imagen: v.imagen,
     })),
   };
 

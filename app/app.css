@@ -932,6 +932,40 @@ textarea.f {
   border: 1px solid var(--line);
 }
 
+.variant-photo {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+}
+
+.variant-photo img,
+.variant-photo-empty {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.variant-photo-empty {
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mut);
+}
+
+.variant-photo-remove {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
 @media (max-width: 640px) {
   .variant-row {
     grid-template-columns: 1fr;

@@ -14,6 +14,7 @@ export async function replaceProductVariants(
       nombre: v.nombre,
       stock: v.stock,
       precio: v.precio,
+      imagen: v.imagen,
       orden: v.orden,
       activo: true,
     })),

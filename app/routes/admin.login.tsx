@@ -3,13 +3,22 @@ import type { Route } from "./+types/admin.login";
 import { BrandLogo } from "~/components/BrandLogo";
 import { verifyAdminPassword } from "~/lib/auth.server";
 import {
+  getClientIp,
+  isLoginBlocked,
+  recordLoginFailure,
+  resetLoginFailures,
+} from "~/lib/login-rate-limit.server";
+import {
   commitSession,
   getSession,
   isAdmin,
 } from "~/lib/session.server";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Admin · OLIVIA" }];
+  return [
+    { title: "Admin · OLIVIA" },
+    { name: "robots", content: "noindex, nofollow" },
+  ];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -20,14 +29,24 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const ip = getClientIp(request);
+  const limit = isLoginBlocked(ip);
+  if (limit.blocked) {
+    return {
+      error: `Demasiados intentos. Probá de nuevo en ${Math.ceil(limit.retryAfterSec / 60)} min.`,
+    };
+  }
+
   try {
     const formData = await request.formData();
     const password = String(formData.get("password") || "");
 
     if (!verifyAdminPassword(password)) {
+      recordLoginFailure(ip);
       return { error: "Contraseña incorrecta." };
     }
 
+    resetLoginFailures(ip);
     const session = await getSession(request);
     session.set("admin", true);
     return redirect("/panel", {
@@ -38,10 +57,7 @@ export async function action({ request }: Route.ActionArgs) {
   } catch (error) {
     console.error("[admin.login action]", error);
     return {
-      error:
-        error instanceof Error
-          ? error.message
-          : "No se pudo iniciar sesión. Revisá el .env y reiniciá pm2.",
+      error: "No se pudo iniciar sesión. Intentá de nuevo en un momento.",
     };
   }
 }

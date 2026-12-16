@@ -117,3 +117,29 @@ server {
 ```
 
 Asegurate de que `uploads/` persista y tenga permisos de escritura.
+
+## Producción (seguridad mínima)
+
+En el VPS, en `.env`:
+
+```env
+COOKIE_SECURE="true"
+```
+
+Después: `pm2 restart olivia`.
+
+Headers y redirect de `www`: ver `deploy/nginx-olivia.conf` (no pises la config SSL de Certbot).
+
+Backup de base + fotos:
+
+```bash
+bash /var/www/olivia-web/scripts/backup.sh
+```
+
+Cron semanal:
+
+```bash
+crontab -e
+# 0 4 * * 1 bash /var/www/olivia-web/scripts/backup.sh
+```
+

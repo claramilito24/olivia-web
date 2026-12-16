@@ -9,6 +9,7 @@ export type ProductVariantData = {
   nombre: string;
   precio: number | null;
   stock: number;
+  imagen: string | null;
 };
 
 export type ProductCardData = {
@@ -32,7 +33,7 @@ type Props = {
 
 export function ProductCard({ product, onAdd, toneIndex = 0 }: Props) {
   const label = tagLabel(product.tag);
-  const imagenes =
+  const productImagenes =
     product.imagenes?.length > 0
       ? product.imagenes
       : product.imagen
@@ -57,6 +58,9 @@ export function ProductCard({ product, onAdd, toneIndex = 0 }: Props) {
   const precio = selected?.precio ?? product.precio;
   const stock = selected ? selected.stock : product.stock;
   const sinStock = stock < 1;
+  const imagenes = selected?.imagen
+    ? [selected.imagen, ...productImagenes.filter((url) => url !== selected.imagen)]
+    : productImagenes;
 
   function handleAdd() {
     if (hasVariantes && !selected) return;

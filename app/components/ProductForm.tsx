@@ -6,6 +6,7 @@ export type ProductFormVariant = {
   nombre: string;
   stock: number;
   precio: number | null;
+  imagen: string | null;
 };
 
 export type ProductFormValues = {
@@ -32,6 +33,8 @@ type DraftVariant = {
   nombre: string;
   stock: string;
   precio: string;
+  imagen: string;
+  quitarImagen: boolean;
 };
 
 function toDraft(variantes: ProductFormVariant[] | undefined): DraftVariant[] {
@@ -41,6 +44,8 @@ function toDraft(variantes: ProductFormVariant[] | undefined): DraftVariant[] {
     nombre: v.nombre,
     stock: String(v.stock),
     precio: v.precio == null ? "" : String(v.precio),
+    imagen: v.imagen ?? "",
+    quitarImagen: false,
   }));
 }
 
@@ -66,6 +71,8 @@ export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
         nombre: "",
         stock: "0",
         precio: "",
+        imagen: "",
+        quitarImagen: false,
       },
     ]);
   }
@@ -77,6 +84,12 @@ export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
   ) {
     setVariantes((prev) =>
       prev.map((v) => (v.key === key ? { ...v, [field]: value } : v)),
+    );
+  }
+
+  function toggleQuitarImagen(key: string, checked: boolean) {
+    setVariantes((prev) =>
+      prev.map((v) => (v.key === key ? { ...v, quitarImagen: checked } : v)),
     );
   }
 
@@ -204,8 +217,8 @@ export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
           <div>
             <label>Variantes</label>
             <p className="field-hint" style={{ marginTop: 4 }}>
-              Opcional. El cliente escribe el nombre libre (Dorado, Plateado,
-              Rosa, talle M…). Sin variantes, el producto se vende como ahora.
+              Opcional. Nombre libre (Rojo, Beige, Dorado…). Podés asignar una
+              foto a cada variante; si no hay, se usan las fotos del producto.
             </p>
           </div>
           <button className="ico" type="button" onClick={addVariante}>
@@ -277,6 +290,40 @@ export function ProductForm({ defaults = {}, error, submitLabel }: Props) {
                 >
                   Quitar
                 </button>
+                <div className="variant-photo">
+                  <label htmlFor={`variant_imagen_${v.key}`}>Foto</label>
+                  <input
+                    type="hidden"
+                    name="variant_imagen_keep"
+                    value={v.quitarImagen ? "" : v.imagen}
+                  />
+                  {v.imagen && !v.quitarImagen ? (
+                    <img src={v.imagen} alt="" />
+                  ) : (
+                    <div className="variant-photo-empty">Sin foto</div>
+                  )}
+                  <input
+                    className="f"
+                    id={`variant_imagen_${v.key}`}
+                    name={`variant_imagen_${index}`}
+                    type="file"
+                    accept="image/*"
+                  />
+                  {v.imagen ? (
+                    <label className="variant-photo-remove">
+                      <input
+                        type="checkbox"
+                        name="variant_quitar_imagen"
+                        value={String(index)}
+                        checked={v.quitarImagen}
+                        onChange={(e) =>
+                          toggleQuitarImagen(v.key, e.target.checked)
+                        }
+                      />
+                      Quitar foto
+                    </label>
+                  ) : null}
+                </div>
               </div>
             ))}
           </div>

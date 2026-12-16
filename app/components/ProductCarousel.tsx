@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { ProductImage } from "./ProductImage";
 
 type Props = {
@@ -19,6 +19,11 @@ export function ProductCarousel({
   const [index, setIndex] = useState(0);
   const total = imagenes.length;
   const current = total > 0 ? imagenes[Math.min(index, total - 1)] : null;
+  const imagenesKey = imagenes.join("|");
+
+  useEffect(() => {
+    setIndex(0);
+  }, [imagenesKey]);
 
   function prev(e: MouseEvent) {
     e.preventDefault();

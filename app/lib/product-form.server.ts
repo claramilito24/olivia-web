@@ -1,10 +1,11 @@
 import { CATEGORIAS, TAGS } from "./constants";
-import { saveUploadedImages } from "./uploads.server";
+import { saveUploadedImage, saveUploadedImages } from "./uploads.server";
 
 export type ParsedVariantInput = {
   nombre: string;
   stock: number;
   precio: number | null;
+  imagen: string | null;
   orden: number;
 };
 
@@ -27,12 +28,18 @@ function collectFiles(formData: FormData, key: string): File[] {
     .filter((v): v is File => v instanceof File && v.size > 0);
 }
 
-export function parseVariantsFromForm(
+export async function parseVariantsFromForm(
   formData: FormData,
-): { variantes?: ParsedVariantInput[]; error?: string } {
+): Promise<{ variantes?: ParsedVariantInput[]; error?: string }> {
   const nombres = formData.getAll("variant_nombre").map((v) => String(v).trim());
   const stocks = formData.getAll("variant_stock").map((v) => String(v).trim());
   const precios = formData.getAll("variant_precio").map((v) => String(v).trim());
+  const keeps = formData
+    .getAll("variant_imagen_keep")
+    .map((v) => String(v).trim());
+  const quitar = new Set(
+    formData.getAll("variant_quitar_imagen").map((v) => String(v)),
+  );
 
   const max = Math.max(nombres.length, stocks.length, precios.length);
   const variantes: ParsedVariantInput[] = [];
@@ -61,10 +68,28 @@ export function parseVariantsFromForm(
       precio = Math.round(n);
     }
 
+    let imagen = keeps[i] || null;
+    if (quitar.has(String(i))) imagen = null;
+
+    const file = formData.get(`variant_imagen_${i}`);
+    if (file instanceof File && file.size > 0) {
+      try {
+        imagen = (await saveUploadedImage(file)) ?? imagen;
+      } catch (e) {
+        return {
+          error:
+            e instanceof Error
+              ? `Variante "${nombre}": ${e.message}`
+              : `Error al subir la foto de "${nombre}".`,
+        };
+      }
+    }
+
     variantes.push({
       nombre,
       stock,
       precio,
+      imagen,
       orden: variantes.length,
     });
   }
@@ -101,7 +126,7 @@ export async function parseProductForm(
   const tag =
     tagRaw && TAGS.some((t) => t.value === tagRaw) ? tagRaw : null;
 
-  const variantsParsed = parseVariantsFromForm(formData);
+  const variantsParsed = await parseVariantsFromForm(formData);
   if (variantsParsed.error) return { error: variantsParsed.error };
   const variantes = variantsParsed.variantes ?? [];
 
