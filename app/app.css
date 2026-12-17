@@ -780,6 +780,29 @@ textarea.f {
   color: #fff;
 }
 
+.ship-note {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.ship-note strong {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--olive-d);
+  margin-bottom: 4px;
+}
+
+.ship-note p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mut);
+}
+
 .hid {
   display: none;
 }

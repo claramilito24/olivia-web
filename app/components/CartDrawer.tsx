@@ -157,6 +157,23 @@ export function CartDrawer({ open, onClose, toast, whatsapp }: Props) {
                 </button>
               ))}
             </div>
+            {entrega === "Envío a domicilio" ? (
+              <div className="ship-note" role="status">
+                <strong>Envíos en Rosario</strong>
+                <p>
+                  Coordinamos el envío por WhatsApp después de confirmar la
+                  compra. El costo del envío queda a cargo del cliente.
+                </p>
+              </div>
+            ) : (
+              <div className="ship-note" role="status">
+                <strong>Retiro en persona</strong>
+                <p>
+                  Coordinamos el día y el lugar por WhatsApp después de
+                  confirmar la compra.
+                </p>
+              </div>
+            )}
           </form>
         </div>
         <div className="df">

@@ -29,7 +29,10 @@ export function buildWhatsAppUrl(
     `Nombre: ${input.nombre} ${input.apellido}\n` +
     `Localidad: ${input.localidad}\n` +
     `Dirección: ${input.direccion}\n` +
-    `Entrega: ${input.entrega}`;
+    `Entrega: ${input.entrega}` +
+    (input.entrega === "Envío a domicilio"
+      ? "\nEnvíos en Rosario. El costo de envío queda a cargo del cliente y se coordina por WhatsApp."
+      : "");
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 }
 
