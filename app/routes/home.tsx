@@ -24,7 +24,7 @@ export function meta({}: Route.MetaArgs) {
 export async function loader({}: Route.LoaderArgs) {
   const products = await db.product.findMany({
     where: { activo: true },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ orden: "asc" }, { createdAt: "desc" }],
     include: {
       variantes: {
         where: { activo: true },

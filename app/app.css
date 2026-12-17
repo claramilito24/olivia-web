@@ -863,6 +863,41 @@ textarea.f {
   display: block;
 }
 
+.admin-order {
+  width: 72px;
+}
+
+.drag-handle {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  letter-spacing: -0.12em;
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 0 8px;
+  cursor: grab;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.order-nudge {
+  display: flex;
+  gap: 4px;
+}
+
+.order-nudge .ico {
+  min-width: 28px;
+  padding: 4px 6px;
+}
+
+.admin-table tr.is-dragging {
+  opacity: 0.55;
+}
+
 .admin-form {
   max-width: 640px;
 }

@@ -78,7 +78,7 @@ async function main() {
     return;
   }
 
-  for (const p of samples) {
+  for (const [index, p] of samples.entries()) {
     const imagenes =
       "imagenes" in p && Array.isArray(p.imagenes)
         ? p.imagenes
@@ -90,6 +90,7 @@ async function main() {
         ...p,
         imagenes,
         imagen: imagenes[0] ?? null,
+        orden: index,
       },
     });
   }

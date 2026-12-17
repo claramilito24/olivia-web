@@ -17,6 +17,7 @@ model Product {
   tag         String?
   imagen      String?
   imagenes    String[]         @default([])
+  orden       Int              @default(0)
   activo      Boolean          @default(true)
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt

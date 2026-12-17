@@ -24,7 +24,10 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const { variantes, ...productData } = parsed.data;
-  const product = await db.product.create({ data: productData });
+  await db.product.updateMany({ data: { orden: { increment: 1 } } });
+  const product = await db.product.create({
+    data: { ...productData, orden: 0 },
+  });
   await replaceProductVariants(product.id, variantes);
   return redirect("/panel");
 }
